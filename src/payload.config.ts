@@ -104,7 +104,8 @@ function buildDb() {
   }
 
   return sqliteD1Adapter({
-    binding: cloudflare.env.D1,
+    // Cloudflare bindings are typed loosely outside Workers runtime
+    binding: cloudflare.env.D1 as any,
     prodMigrations: migrations,
   })
 }
@@ -151,7 +152,7 @@ function buildStoragePlugins() {
 
   return [
     r2Storage({
-      bucket: cloudflare.env.R2,
+      bucket: cloudflare.env.R2 as any,
       alwaysInsertFields: true,
       useCompositePrefixes: true,
       collections: {
