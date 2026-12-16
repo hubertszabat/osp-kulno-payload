@@ -51,4 +51,5 @@ COPY --from=builder /app/patches ./patches
 
 USER nextjs
 EXPOSE 3000
-CMD ["pnpm", "exec", "next", "start", "-H", "0.0.0.0", "-p", "3000"]
+# Avoid corepack/pnpm at runtime (nextjs user has no writable home cache).
+CMD ["node", "node_modules/next/dist/bin/next", "start", "-H", "0.0.0.0", "-p", "3000"]
