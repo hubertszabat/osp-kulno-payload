@@ -47,9 +47,13 @@ COPY --from=builder /app/tsconfig.json ./tsconfig.json
 COPY --from=builder --chown=nextjs:nodejs /app/.next ./.next
 COPY --from=builder /app/node_modules ./node_modules
 COPY --from=builder /app/src ./src
+COPY --from=builder /app/scripts ./scripts
 COPY --from=builder /app/patches ./patches
 
+USER root
+RUN chmod +x /app/scripts/nf-entrypoint.sh
 USER nextjs
 EXPOSE 3000
+# Push Postgres schema once when PAYLOAD_PUSH_SCHEMA=true, then start Next.
 # Avoid corepack/pnpm at runtime (nextjs user has no writable home cache).
-CMD ["node", "node_modules/next/dist/bin/next", "start", "-H", "0.0.0.0", "-p", "3000"]
+CMD ["/app/scripts/nf-entrypoint.sh"]

@@ -54,3 +54,5 @@ node_modules/
 .open-next
 .wrangler
 .nf-payload-secret
+scripts/data/migrate-d1/
+.nf-r2-credentials
