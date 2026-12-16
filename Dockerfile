@@ -1,14 +1,17 @@
 # Payload CMS (Next.js) for Northflank — Node runtime, Postgres + R2/S3
 FROM node:22-bookworm-slim AS base
-RUN corepack enable && apt-get update \
+RUN apt-get update \
   && apt-get install -y --no-install-recommends openssl ca-certificates \
-  && rm -rf /var/lib/apt/lists/*
+  && rm -rf /var/lib/apt/lists/* \
+  && corepack enable \
+  && corepack prepare pnpm@10.28.0 --activate
 WORKDIR /app
 
 FROM base AS deps
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 # optional patches/
 COPY patches ./patches
+ENV PNPM_IGNORE_ENGINE=true
 RUN pnpm install --frozen-lockfile
 
 FROM base AS builder
@@ -29,8 +32,8 @@ ENV PORT=3000
 ENV HOSTNAME=0.0.0.0
 WORKDIR /app
 
-RUN addgroup --system --gid 1001 nodejs \
-  && adduser --system --uid 1001 nextjs
+RUN groupadd --system --gid 1001 nodejs \
+  && useradd --system --uid 1001 --gid nodejs nextjs
 
 COPY --from=builder /app/public ./public
 COPY --from=builder /app/package.json ./package.json

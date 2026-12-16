@@ -68,9 +68,10 @@
     "vitest": "4.0.18",
     "wrangler": "~4.116.0"
   },
+  "packageManager": "pnpm@10.28.0",
   "engines": {
     "node": "^18.20.2 || >=20.9.0",
-    "pnpm": "^9 || ^10 || ^11"
+    "pnpm": "^9 || ^10 || ^11 || ^12"
   },
   "pnpm": {
     "onlyBuiltDependencies": [
