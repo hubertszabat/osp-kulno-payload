@@ -164,22 +164,21 @@ function buildStoragePlugins() {
   ]
 }
 
+const nfPublicUrl = 'https://http--osp-kulno-payload--pjd4w4s6c7r6.code.run'
+const allowedOrigins = [
+  'https://ospkulno.pl',
+  'https://www.ospkulno.pl',
+  'https://cms.ospkulno.pl',
+  nfPublicUrl,
+  SITE_URL,
+  'http://localhost:3000',
+  'http://localhost:5173',
+].filter((value, index, all) => Boolean(value) && all.indexOf(value) === index)
+
 export default buildConfig({
   serverURL: SITE_URL,
-  cors: [
-    'https://ospkulno.pl',
-    'https://www.ospkulno.pl',
-    'https://cms.ospkulno.pl',
-    'http://localhost:3000',
-    'http://localhost:5173',
-  ],
-  csrf: [
-    'https://ospkulno.pl',
-    'https://www.ospkulno.pl',
-    'https://cms.ospkulno.pl',
-    'http://localhost:3000',
-    'http://localhost:5173',
-  ],
+  cors: allowedOrigins,
+  csrf: allowedOrigins,
   admin: {
     user: Users.slug,
     importMap: {
