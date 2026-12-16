@@ -1,7 +1,7 @@
 # Payload CMS (Next.js) for Northflank — Node runtime, Postgres + R2/S3
 FROM node:22-bookworm-slim AS base
 RUN apt-get update \
-  && apt-get install -y --no-install-recommends openssl ca-certificates \
+  && apt-get install -y --no-install-recommends openssl ca-certificates postgresql-client \
   && rm -rf /var/lib/apt/lists/* \
   && corepack enable \
   && corepack prepare pnpm@10.28.0 --activate
