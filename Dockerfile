@@ -22,7 +22,7 @@ ENV NODE_ENV=production
 # Build-time placeholders — real values injected at runtime on Northflank.
 # DATABASE_URL must be set so payload.config uses Postgres path (not Wrangler/D1).
 ENV PAYLOAD_SECRET=build-time-placeholder-not-used
-ENV NEXT_PUBLIC_SITE_URL=https://http--osp-kulno-payload--pjd4w4s6c7r6.code.run
+ENV NEXT_PUBLIC_SITE_URL=https://cms.ospkulno.pl
 ENV DATABASE_URL=postgresql://build:build@127.0.0.1:5432/payload
 ENV PAYLOAD_PUSH_SCHEMA=false
 # Stub R2 so generate:importmap / build include @payloadcms/storage-s3 client
