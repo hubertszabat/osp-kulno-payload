@@ -19,9 +19,12 @@ COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 ENV NEXT_TELEMETRY_DISABLED=1
 ENV NODE_ENV=production
-# Build-time placeholders — real values injected at runtime on Northflank
+# Build-time placeholders — real values injected at runtime on Northflank.
+# DATABASE_URL must be set so payload.config uses Postgres path (not Wrangler/D1).
 ENV PAYLOAD_SECRET=build-time-placeholder-not-used
 ENV NEXT_PUBLIC_SITE_URL=https://cms.ospkulno.pl
+ENV DATABASE_URL=postgresql://build:build@127.0.0.1:5432/payload
+ENV PAYLOAD_PUSH_SCHEMA=false
 RUN pnpm exec payload generate:importmap || true
 RUN pnpm run build
 
