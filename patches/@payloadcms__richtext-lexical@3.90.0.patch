@@ -1,0 +1,16 @@
+diff --git a/dist/field/index.js b/dist/field/index.js
+index 6cc13fb6fb5baed32a79850ead4815454e3baffc..80c34f4fcf923c969daedc663f3695941baa2e56 100644
+--- a/dist/field/index.js
++++ b/dist/field/index.js
+@@ -67,9 +67,8 @@ export const RichTextFieldImpl = props => {
+     t5 = $[6];
+   }
+   const currentViewLexicalEditorConfig = t5;
+-  const {
+-    config
+-  } = useConfig();
++  const configCtx = useConfig();
++  const config = configCtx?.config;
+   const [finalSanitizedEditorConfig, setFinalSanitizedEditorConfig] = useState(null);
+   let t6;
+   let t7;

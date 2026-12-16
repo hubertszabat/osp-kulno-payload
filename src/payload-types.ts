@@ -69,16 +69,30 @@ export interface Config {
   collections: {
     users: User;
     media: Media;
+    pages: Page;
+    posts: Post;
+    albums: Album;
+    'menu-items': MenuItem;
     'payload-kv': PayloadKv;
+    'payload-folders': FolderInterface;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
     'payload-migrations': PayloadMigration;
   };
-  collectionsJoins: {};
+  collectionsJoins: {
+    'payload-folders': {
+      documentsAndFolders: 'payload-folders' | 'media';
+    };
+  };
   collectionsSelect: {
     users: UsersSelect<false> | UsersSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
+    pages: PagesSelect<false> | PagesSelect<true>;
+    posts: PostsSelect<false> | PostsSelect<true>;
+    albums: AlbumsSelect<false> | AlbumsSelect<true>;
+    'menu-items': MenuItemsSelect<false> | MenuItemsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
+    'payload-folders': PayloadFoldersSelect<false> | PayloadFoldersSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
     'payload-migrations': PayloadMigrationsSelect<false> | PayloadMigrationsSelect<true>;
@@ -87,8 +101,14 @@ export interface Config {
     defaultIDType: number;
   };
   fallbackLocale: null;
-  globals: {};
-  globalsSelect: {};
+  globals: {
+    site: Site;
+    seo: Seo;
+  };
+  globalsSelect: {
+    site: SiteSelect<false> | SiteSelect<true>;
+    seo: SeoSelect<false> | SeoSelect<true>;
+  };
   locale: null;
   widgets: {
     collections: CollectionsWidget;
@@ -123,6 +143,10 @@ export interface UserAuthOperations {
  */
 export interface User {
   id: number;
+  /**
+   * Moderator treści nie widzi Menu, SEO ani nagłówka/stopki. Tylko super admin może nadawać rolę Super admin.
+   */
+  role: 'superAdmin' | 'admin' | 'contentModerator';
   updatedAt: string;
   createdAt: string;
   email: string;
@@ -150,7 +174,9 @@ export interface User {
 export interface Media {
   id: number;
   alt: string;
+  prefix?: string | null;
   _objectKey?: string | null;
+  folder?: (number | null) | FolderInterface;
   updatedAt: string;
   createdAt: string;
   url?: string | null;
@@ -160,6 +186,378 @@ export interface Media {
   filesize?: number | null;
   width?: number | null;
   height?: number | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payload-folders".
+ */
+export interface FolderInterface {
+  id: number;
+  name: string;
+  folder?: (number | null) | FolderInterface;
+  documentsAndFolders?: {
+    docs?: (
+      | {
+          relationTo?: 'payload-folders';
+          value: number | FolderInterface;
+        }
+      | {
+          relationTo?: 'media';
+          value: number | Media;
+        }
+    )[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
+  folderType?: 'media'[] | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "pages".
+ */
+export interface Page {
+  id: number;
+  title: string;
+  description?: string | null;
+  image?: (number | null) | Media;
+  /**
+   * Buduj stronę z gotowych sekcji: hero, tekst, zdjęcia, karty, aktualności, FAQ, CTA. To widzi odwiedzający na ospkulno.pl.
+   */
+  layout?:
+    | (
+        | {
+            eyebrow?: string | null;
+            heading: string;
+            text?: string | null;
+            image?: (number | null) | Media;
+            buttons?:
+              | {
+                  label: string;
+                  href: string;
+                  style?: ('primary' | 'secondary' | 'ghost') | null;
+                  id?: string | null;
+                }[]
+              | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'hero';
+          }
+        | {
+            items?:
+              | {
+                  value: string;
+                  label: string;
+                  accent?: boolean | null;
+                  id?: string | null;
+                }[]
+              | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'stats';
+          }
+        | {
+            heading?: string | null;
+            intro?: string | null;
+            limit?: number | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'posts';
+          }
+        | {
+            heading?: string | null;
+            intro?: string | null;
+            items?:
+              | {
+                  icon?:
+                    | (
+                        | 'flame'
+                        | 'shield'
+                        | 'truck'
+                        | 'heart'
+                        | 'calendar'
+                        | 'award'
+                        | 'users'
+                        | 'clock'
+                        | 'map'
+                        | 'phone'
+                        | 'mail'
+                      )
+                    | null;
+                  title: string;
+                  text: string;
+                  id?: string | null;
+                }[]
+              | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'cards';
+          }
+        | {
+            eyebrow?: string | null;
+            heading: string;
+            body?: {
+              root: {
+                type: string;
+                children: {
+                  type: any;
+                  version: number;
+                  [k: string]: unknown;
+                }[];
+                direction: ('ltr' | 'rtl') | null;
+                format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                indent: number;
+                version: number;
+              };
+              [k: string]: unknown;
+            } | null;
+            bullets?:
+              | {
+                  icon?: ('clock' | 'users' | 'map' | 'flame' | 'shield' | 'phone' | 'mail') | null;
+                  text: string;
+                  id?: string | null;
+                }[]
+              | null;
+            image: number | Media;
+            imagePosition?: ('left' | 'right') | null;
+            mutedBackground?: boolean | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'split';
+          }
+        | {
+            heading?: string | null;
+            body?: {
+              root: {
+                type: string;
+                children: {
+                  type: any;
+                  version: number;
+                  [k: string]: unknown;
+                }[];
+                direction: ('ltr' | 'rtl') | null;
+                format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                indent: number;
+                version: number;
+              };
+              [k: string]: unknown;
+            } | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'richSection';
+          }
+        | {
+            image: number | Media;
+            caption?: string | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'mediaBlock';
+          }
+        | {
+            heading?: string | null;
+            items?:
+              | {
+                  question: string;
+                  answer: string;
+                  id?: string | null;
+                }[]
+              | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'faq';
+          }
+        | {
+            heading: string;
+            text?: string | null;
+            buttons?:
+              | {
+                  label: string;
+                  href: string;
+                  style?: ('primary' | 'outline') | null;
+                  id?: string | null;
+                }[]
+              | null;
+            image?: (number | null) | Media;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'cta';
+          }
+      )[]
+    | null;
+  /**
+   * Opcjonalnie pod sekcjami — albo zamiast nich na prostych podstronach.
+   */
+  content?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  seo?: {
+    title?: string | null;
+    description?: string | null;
+    /**
+     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
+     */
+    image?: (number | null) | Media;
+  };
+  /**
+   * Generowany automatycznie z tytułu (np. „O nas” → o-nas). Po zapisaniu nie można go zmienić.
+   */
+  slug?: string | null;
+  published?: boolean | null;
+  /**
+   * Strona główna: slug „home”. Własna → adres /p/slug na froncie.
+   */
+  pageType?: ('static' | 'custom') | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "posts".
+ */
+export interface Post {
+  id: number;
+  /**
+   * Numer kolejny — im nowszy wpis, tym wyższy LP. Nadawany automatycznie.
+   */
+  lp?: number | null;
+  title: string;
+  /**
+   * Generowany automatycznie z tytułu. Po zapisaniu nie można go zmienić.
+   */
+  slug?: string | null;
+  status: 'draft' | 'published';
+  publishedAt?: string | null;
+  /**
+   * Włącz dla ważniejszych uroczystości / wydarzeń. Po zapisie utworzy (lub zaktualizuje) album na /galeria ze zdjęć z galerii poniżej i powiąże go z tą aktualnością.
+   */
+  showInGallery?: boolean | null;
+  excerpt?: string | null;
+  cover?: (number | null) | Media;
+  content?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  /**
+   * Zdjęcia przy relacji. Jeśli włączysz „Pokaż w Galerii”, te same zdjęcia trafią na /galeria jako album.
+   */
+  gallery?:
+    | {
+        image: number | Media;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Ustawiane automatycznie po włączeniu „Pokaż w Galerii”. Link „Zobacz album” na stronie aktualności.
+   */
+  relatedAlbum?: (number | null) | Album;
+  author?: (number | null) | User;
+  seo?: {
+    title?: string | null;
+    description?: string | null;
+    keywords?: string | null;
+    /**
+     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
+     */
+    image?: (number | null) | Media;
+  };
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Albumy zdjęć do przeglądania na /galeria. Opis wydarzenia trzymaj w powiązanej aktualności.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "albums".
+ */
+export interface Album {
+  id: number;
+  title: string;
+  /**
+   * Generowany z tytułu. Po zapisaniu nie można go zmienić.
+   */
+  slug?: string | null;
+  /**
+   * Rok wydarzenia — do sortowania i podpisów.
+   */
+  year: number;
+  published?: boolean | null;
+  /**
+   * 1–2 zdania pod tytułem albumu. Pełna relacja → w aktualności.
+   */
+  excerpt?: string | null;
+  /**
+   * Miniatura na liście /galeria. Domyślnie pierwsze zdjęcie.
+   */
+  cover?: (number | null) | Media;
+  photos?:
+    | {
+        image: number | Media;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Opcjonalnie — link „Czytaj relację” prowadzi do tego wpisu z pełnym opisem.
+   */
+  relatedPost?: (number | null) | Post;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "menu-items".
+ */
+export interface MenuItem {
+  id: number;
+  label: string;
+  /**
+   * Wybierz stronę z listy albo własny URL — bez ręcznego wpisywania slugów.
+   */
+  linkType: 'page' | 'home' | 'posts' | 'albums' | 'custom';
+  /**
+   * Lista stron z CMS. Adres URL ustawi się sam.
+   */
+  page?: (number | null) | Page;
+  /**
+   * Np. https://facebook.com/…, /inna-sciezka, mailto:…, tel:998
+   */
+  customUrl?: string | null;
+  /**
+   * Ustawiane automatycznie na podstawie wyboru powyżej.
+   */
+  href?: string | null;
+  location: 'header' | 'footer';
+  position: number;
+  visible?: boolean | null;
+  /**
+   * Opcjonalnie — dla podmenu.
+   */
+  parent?: (number | null) | MenuItem;
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -192,6 +590,26 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'media';
         value: number | Media;
+      } | null)
+    | ({
+        relationTo: 'pages';
+        value: number | Page;
+      } | null)
+    | ({
+        relationTo: 'posts';
+        value: number | Post;
+      } | null)
+    | ({
+        relationTo: 'albums';
+        value: number | Album;
+      } | null)
+    | ({
+        relationTo: 'menu-items';
+        value: number | MenuItem;
+      } | null)
+    | ({
+        relationTo: 'payload-folders';
+        value: number | FolderInterface;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -240,6 +658,7 @@ export interface PayloadMigration {
  * via the `definition` "users_select".
  */
 export interface UsersSelect<T extends boolean = true> {
+  role?: T;
   updatedAt?: T;
   createdAt?: T;
   email?: T;
@@ -264,7 +683,9 @@ export interface UsersSelect<T extends boolean = true> {
  */
 export interface MediaSelect<T extends boolean = true> {
   alt?: T;
+  prefix?: T;
   _objectKey?: T;
+  folder?: T;
   updatedAt?: T;
   createdAt?: T;
   url?: T;
@@ -277,11 +698,243 @@ export interface MediaSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "pages_select".
+ */
+export interface PagesSelect<T extends boolean = true> {
+  title?: T;
+  description?: T;
+  image?: T;
+  layout?:
+    | T
+    | {
+        hero?:
+          | T
+          | {
+              eyebrow?: T;
+              heading?: T;
+              text?: T;
+              image?: T;
+              buttons?:
+                | T
+                | {
+                    label?: T;
+                    href?: T;
+                    style?: T;
+                    id?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        stats?:
+          | T
+          | {
+              items?:
+                | T
+                | {
+                    value?: T;
+                    label?: T;
+                    accent?: T;
+                    id?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        posts?:
+          | T
+          | {
+              heading?: T;
+              intro?: T;
+              limit?: T;
+              id?: T;
+              blockName?: T;
+            };
+        cards?:
+          | T
+          | {
+              heading?: T;
+              intro?: T;
+              items?:
+                | T
+                | {
+                    icon?: T;
+                    title?: T;
+                    text?: T;
+                    id?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        split?:
+          | T
+          | {
+              eyebrow?: T;
+              heading?: T;
+              body?: T;
+              bullets?:
+                | T
+                | {
+                    icon?: T;
+                    text?: T;
+                    id?: T;
+                  };
+              image?: T;
+              imagePosition?: T;
+              mutedBackground?: T;
+              id?: T;
+              blockName?: T;
+            };
+        richSection?:
+          | T
+          | {
+              heading?: T;
+              body?: T;
+              id?: T;
+              blockName?: T;
+            };
+        mediaBlock?:
+          | T
+          | {
+              image?: T;
+              caption?: T;
+              id?: T;
+              blockName?: T;
+            };
+        faq?:
+          | T
+          | {
+              heading?: T;
+              items?:
+                | T
+                | {
+                    question?: T;
+                    answer?: T;
+                    id?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        cta?:
+          | T
+          | {
+              heading?: T;
+              text?: T;
+              buttons?:
+                | T
+                | {
+                    label?: T;
+                    href?: T;
+                    style?: T;
+                    id?: T;
+                  };
+              image?: T;
+              id?: T;
+              blockName?: T;
+            };
+      };
+  content?: T;
+  seo?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        image?: T;
+      };
+  slug?: T;
+  published?: T;
+  pageType?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "posts_select".
+ */
+export interface PostsSelect<T extends boolean = true> {
+  lp?: T;
+  title?: T;
+  slug?: T;
+  status?: T;
+  publishedAt?: T;
+  showInGallery?: T;
+  excerpt?: T;
+  cover?: T;
+  content?: T;
+  gallery?:
+    | T
+    | {
+        image?: T;
+        id?: T;
+      };
+  relatedAlbum?: T;
+  author?: T;
+  seo?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        keywords?: T;
+        image?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "albums_select".
+ */
+export interface AlbumsSelect<T extends boolean = true> {
+  title?: T;
+  slug?: T;
+  year?: T;
+  published?: T;
+  excerpt?: T;
+  cover?: T;
+  photos?:
+    | T
+    | {
+        image?: T;
+        id?: T;
+      };
+  relatedPost?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "menu-items_select".
+ */
+export interface MenuItemsSelect<T extends boolean = true> {
+  label?: T;
+  linkType?: T;
+  page?: T;
+  customUrl?: T;
+  href?: T;
+  location?: T;
+  position?: T;
+  visible?: T;
+  parent?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv_select".
  */
 export interface PayloadKvSelect<T extends boolean = true> {
   key?: T;
   data?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payload-folders_select".
+ */
+export interface PayloadFoldersSelect<T extends boolean = true> {
+  name?: T;
+  folder?: T;
+  documentsAndFolders?: T;
+  folderType?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -314,6 +967,93 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
   batch?: T;
   updatedAt?: T;
   createdAt?: T;
+}
+/**
+ * Nazwa, logo oraz dane w nagłówku i stopce na ospkulno.pl. Linki menu → kolekcja Menu.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "site".
+ */
+export interface Site {
+  id: number;
+  siteName: string;
+  siteNameFull?: string | null;
+  tagline?: string | null;
+  /**
+   * Logo w nagłówku i stopce (najlepiej kwadrat PNG/SVG, max ~256×256).
+   */
+  logo?: (number | null) | Media;
+  footerAbout?: string | null;
+  footerNavTitle?: string | null;
+  footerContactTitle?: string | null;
+  addressLine1?: string | null;
+  addressLine2?: string | null;
+  phonePrimary?: string | null;
+  phoneSecondary?: string | null;
+  email?: string | null;
+  copyright?: string | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * Domyślne meta dla ospkulno.pl — gdy podstrona nie ma własnego SEO. Tytuł / opis / grafika OG.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "seo".
+ */
+export interface Seo {
+  id: number;
+  /**
+   * Użyj %s jako miejsce na tytuł podstrony.
+   */
+  titleTemplate?: string | null;
+  defaultTitle: string;
+  defaultDescription: string;
+  /**
+   * Używana gdy strona/aktualność nie ma własnej grafiki SEO.
+   */
+  defaultOgImage?: (number | null) | Media;
+  keywords?: string | null;
+  twitterCard?: ('summary_large_image' | 'summary') | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "site_select".
+ */
+export interface SiteSelect<T extends boolean = true> {
+  siteName?: T;
+  siteNameFull?: T;
+  tagline?: T;
+  logo?: T;
+  footerAbout?: T;
+  footerNavTitle?: T;
+  footerContactTitle?: T;
+  addressLine1?: T;
+  addressLine2?: T;
+  phonePrimary?: T;
+  phoneSecondary?: T;
+  email?: T;
+  copyright?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "seo_select".
+ */
+export interface SeoSelect<T extends boolean = true> {
+  titleTemplate?: T;
+  defaultTitle?: T;
+  defaultDescription?: T;
+  defaultOgImage?: T;
+  keywords?: T;
+  twitterCard?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

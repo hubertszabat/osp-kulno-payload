@@ -14,3 +14,8 @@ minimumReleaseAgeExclude:
   - '@payloadcms/translations@3.90.0'
   - '@payloadcms/ui@3.90.0'
   - payload@3.90.0
+  - '@payloadcms/plugin-seo@3.90.0'
+patchedDependencies:
+  '@payloadcms/plugin-seo@3.90.0': patches/@payloadcms__plugin-seo@3.90.0.patch
+  '@payloadcms/richtext-lexical@3.90.0': patches/@payloadcms__richtext-lexical@3.90.0.patch
+  payload@3.90.0: patches/payload@3.90.0.patch

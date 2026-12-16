@@ -1,0 +1,58 @@
+diff --git a/dist/fields/MetaDescription/MetaDescriptionComponent.js b/dist/fields/MetaDescription/MetaDescriptionComponent.js
+index 30c4b0396c7a5ba1197285cc53c77b5c43b9d158..c992f239bc5e0e1adcdd7dbc600e58534e7eb665 100644
+--- a/dist/fields/MetaDescription/MetaDescriptionComponent.js
++++ b/dist/fields/MetaDescription/MetaDescriptionComponent.js
+@@ -9,7 +9,8 @@ import { LengthIndicator } from '../../ui/LengthIndicator.js';
+ const { maxLength: maxLengthDefault, minLength: minLengthDefault } = defaults.description;
+ export const MetaDescriptionComponent = (props)=>{
+     const { field: { label, localized, maxLength: maxLengthFromProps, minLength: minLengthFromProps, required }, hasGenerateDescriptionFn, readOnly } = props;
+-    const { config: { routes: { api } } } = useConfig();
++    const configCtx = useConfig();
++    const api = configCtx?.config?.routes?.api;
+     const { t } = useTranslation();
+     const locale = useLocale();
+     const { getData } = useForm();
+diff --git a/dist/fields/MetaImage/MetaImageComponent.js b/dist/fields/MetaImage/MetaImageComponent.js
+index d62b890fab69e3e5fa7643398c87854573277846..9ba3a80ce231ddaa7baada6ad18a8caeeeb5958d 100644
+--- a/dist/fields/MetaImage/MetaImageComponent.js
++++ b/dist/fields/MetaImage/MetaImageComponent.js
+@@ -7,7 +7,10 @@ import React, { useCallback } from 'react';
+ import { Pill } from '../../ui/Pill.js';
+ export const MetaImageComponent = (props)=>{
+     const { field: { admin: { allowCreate } = {}, label, localized, relationTo, required }, hasGenerateImageFn, readOnly } = props;
+-    const { config: { routes: { api }, serverURL }, getEntityConfig } = useConfig();
++    const configCtx = useConfig();
++    const api = configCtx?.config?.routes?.api;
++    const serverURL = configCtx?.config?.serverURL;
++    const getEntityConfig = configCtx?.getEntityConfig ?? (()=>({}));
+     const { customComponents: { Error, Label } = {}, filterOptions, path, setValue, showError, value } = useField();
+     const { t } = useTranslation();
+     const locale = useLocale();
+diff --git a/dist/fields/MetaTitle/MetaTitleComponent.js b/dist/fields/MetaTitle/MetaTitleComponent.js
+index a4cc57ab0980bae6f67ddce3ae2bd4fa3ac8bec8..784038172338d3aaa5640f3f307c89ccfc564335 100644
+--- a/dist/fields/MetaTitle/MetaTitleComponent.js
++++ b/dist/fields/MetaTitle/MetaTitleComponent.js
+@@ -11,7 +11,8 @@ const { maxLength: maxLengthDefault, minLength: minLengthDefault } = defaults.ti
+ export const MetaTitleComponent = (props)=>{
+     const { field: { label, localized, maxLength: maxLengthFromProps, minLength: minLengthFromProps, required }, hasGenerateTitleFn, readOnly } = props;
+     const { t } = useTranslation();
+-    const { config: { routes: { api } } } = useConfig();
++    const configCtx = useConfig();
++    const api = configCtx?.config?.routes?.api;
+     const { customComponents: { AfterInput, BeforeInput, Label } = {}, errorMessage, path, setValue, showError, value } = useField();
+     const locale = useLocale();
+     const { getData } = useForm();
+diff --git a/dist/fields/Preview/PreviewComponent.js b/dist/fields/Preview/PreviewComponent.js
+index 8234a5433063a9879ae706c454d6f87585cb258b..543d4ef7589d99a36df5840cffc2d85b1807a3d2 100644
+--- a/dist/fields/Preview/PreviewComponent.js
++++ b/dist/fields/Preview/PreviewComponent.js
+@@ -7,7 +7,8 @@ import React, { useEffect, useState } from 'react';
+ export const PreviewComponent = (props)=>{
+     const { descriptionPath: descriptionPathFromContext, hasGenerateURLFn, titlePath: titlePathFromContext } = props;
+     const { t } = useTranslation();
+-    const { config: { routes: { api } } } = useConfig();
++    const configCtx = useConfig();
++    const api = configCtx?.config?.routes?.api;
+     const locale = useLocale();
+     const [fields] = useAllFormFields();
+     const { getData } = useForm();

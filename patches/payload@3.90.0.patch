@@ -1,0 +1,97 @@
+diff --git a/dist/auth/crypto.js b/dist/auth/crypto.js
+index b47eb61899cb44c7755188f2ec81e281aad51699..d1e0e3cbcd8ec767413d43d4cde38c1132b368f5 100644
+--- a/dist/auth/crypto.js
++++ b/dist/auth/crypto.js
+@@ -1,7 +1,7 @@
+ import crypto from 'crypto';
+ const algorithm = 'aes-256-ctr';
+ export function encrypt(text) {
+-    const iv = crypto.randomBytes(16);
++    const iv = Buffer.from(globalThis.crypto.getRandomValues(new Uint8Array(16)));
+     // @ts-expect-error - vestiges of when tsconfig was not strict. Feel free to improve
+     const secret = this.secret;
+     const cipher = crypto.createCipheriv(algorithm, secret, iv);
+diff --git a/dist/auth/strategies/local/authenticate.js b/dist/auth/strategies/local/authenticate.js
+index 86ac1733797fdbd53debdcb1c12ffd20ee847d1f..5bb2d92a2d9a3c851693c50c82e5d8897de991d2 100644
+--- a/dist/auth/strategies/local/authenticate.js
++++ b/dist/auth/strategies/local/authenticate.js
+@@ -6,23 +6,24 @@ export const authenticateLocalStrategy = async ({ doc, password })=>{
+         const { hash, salt } = doc;
+         if (typeof salt === 'string' && typeof hash === 'string') {
+             const { hash: storedHash, iterations, keyLength } = getPasswordHashParameters(hash);
+-            const res = await new Promise((resolve, reject)=>{
+-                crypto.pbkdf2(password, salt, iterations, keyLength, 'sha256', (e, hashBuffer)=>{
+-                    if (e) {
+-                        reject(e);
+-                    }
+-                    const storedHashBuffer = Buffer.from(storedHash, 'hex');
+-                    if (hashBuffer.length === storedHashBuffer.length && crypto.timingSafeEqual(hashBuffer, storedHashBuffer)) {
+-                        resolve({
+-                            doc,
+-                            shouldUpdatePasswordHash: !isCurrentPasswordHash(hash)
+-                        });
+-                    } else {
+-                        reject(new Error('Invalid password'));
+-                    }
+-                });
+-            });
+-            return res;
++            const keyMaterial = await globalThis.crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, [
++                'deriveBits'
++            ]);
++            const bits = await globalThis.crypto.subtle.deriveBits({
++                name: 'PBKDF2',
++                hash: 'SHA-256',
++                iterations,
++                salt: new TextEncoder().encode(salt)
++            }, keyMaterial, keyLength * 8);
++            const hashBuffer = Buffer.from(bits);
++            const storedHashBuffer = Buffer.from(storedHash, 'hex');
++            if (hashBuffer.length === storedHashBuffer.length && crypto.timingSafeEqual(hashBuffer, storedHashBuffer)) {
++                return {
++                    doc,
++                    shouldUpdatePasswordHash: !isCurrentPasswordHash(hash)
++                };
++            }
++            return null;
+         }
+         return null;
+     } catch (ignore) {
+diff --git a/dist/auth/strategies/local/generatePasswordSaltHash.js b/dist/auth/strategies/local/generatePasswordSaltHash.js
+index 7eb8b1c2e274e5c58736c7b29a77424ed91de0fc..0c3768b97f1e64337cf1ca47d8ab8e319fe759e4 100644
+--- a/dist/auth/strategies/local/generatePasswordSaltHash.js
++++ b/dist/auth/strategies/local/generatePasswordSaltHash.js
+@@ -1,8 +1,8 @@
+ import crypto from 'crypto';
+ import { ValidationError } from '../../../errors/index.js';
+ import { password } from '../../../fields/validations.js';
+-const currentPasswordHashPrefix = 'pbkdf2-sha256-v1:';
+-const currentPasswordHashIterations = 600000;
++const currentPasswordHashPrefix = 'pbkdf2-sha256-cf100k:';
++const currentPasswordHashIterations = 100000;
+ const currentPasswordHashKeyLength = 32;
+ const legacyPasswordHashIterations = 25000;
+ const legacyPasswordHashKeyLength = 512;
+@@ -66,10 +66,19 @@ export const getPasswordHashParameters = (hash)=>{
+ };
+ export const isCurrentPasswordHash = (hash)=>typeof hash === 'string' && hash.startsWith(currentPasswordHashPrefix);
+ function randomBytes() {
+-    return new Promise((resolve, reject)=>crypto.randomBytes(32, (err, saltBuffer)=>err ? reject(err) : resolve(saltBuffer)));
++    return Promise.resolve(Buffer.from(globalThis.crypto.getRandomValues(new Uint8Array(32))));
+ }
+-function pbkdf2Promisified({ iterations, keyLength, password, salt }) {
+-    return new Promise((resolve, reject)=>crypto.pbkdf2(password, salt, iterations, keyLength, 'sha256', (err, hashRaw)=>err ? reject(err) : resolve(hashRaw)));
++async function pbkdf2Promisified({ iterations, keyLength, password, salt }) {
++    const keyMaterial = await globalThis.crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, [
++        'deriveBits'
++    ]);
++    const bits = await globalThis.crypto.subtle.deriveBits({
++        name: 'PBKDF2',
++        hash: 'SHA-256',
++        iterations,
++        salt: new TextEncoder().encode(salt)
++    }, keyMaterial, keyLength * 8);
++    return Buffer.from(bits);
+ }
+ 
+ //# sourceMappingURL=generatePasswordSaltHash.js.map

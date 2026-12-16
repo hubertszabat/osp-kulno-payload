@@ -9,6 +9,9 @@ import React from 'react'
 import { importMap } from './admin/importMap.js'
 import './custom.scss'
 
+/** Avoid D1/workerd at build time (parallel static collection → SQLITE_BUSY). */
+export const dynamic = 'force-dynamic'
+
 type Args = {
   children: React.ReactNode
 }

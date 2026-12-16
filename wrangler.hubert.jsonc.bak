@@ -1,0 +1,76 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "main": ".open-next/worker.js",
+  "name": "payload41",
+  "compatibility_date": "2026-09-18",
+  "compatibility_flags": [
+    "nodejs_compat",
+    "global_fetch_strictly_public"
+  ],
+  "workers_dev": true,
+  "preview_urls": false,
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "observability": {
+    "enabled": true,
+    "logs": {
+      "enabled": true,
+      "invocation_logs": true,
+      "persist": true
+    }
+  },
+  "services": [
+    {
+      "binding": "WORKER_SELF_REFERENCE",
+      "service": "payload41"
+    }
+  ],
+  "d1_databases": [
+    {
+      "binding": "D1",
+      "database_id": "58a72cbe-696b-4629-8609-4edd6570cdab",
+      "database_name": "payload41-db",
+      "remote": true
+    },
+    {
+      "binding": "NEXT_TAG_CACHE_D1",
+      "database_id": "58a72cbe-696b-4629-8609-4edd6570cdab",
+      "database_name": "payload41-db",
+      "remote": true
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "R2",
+      "bucket_name": "payload41-media"
+    },
+    {
+      "binding": "NEXT_INC_CACHE_R2_BUCKET",
+      "bucket_name": "payload41-next-cache"
+    }
+  ],
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "NEXT_CACHE_DO_QUEUE",
+        "class_name": "DOQueueHandler"
+      },
+      {
+        "name": "NEXT_CACHE_DO_PURGE",
+        "class_name": "BucketCachePurge"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1-next-cache-queue",
+      "new_sqlite_classes": ["DOQueueHandler"]
+    },
+    {
+      "tag": "v2-next-cache-purge",
+      "new_sqlite_classes": ["BucketCachePurge"]
+    }
+  ]
+}

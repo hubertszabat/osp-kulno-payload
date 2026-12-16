@@ -1,0 +1,39 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "main": ".open-next/worker.js",
+  "name": "osp-kulno-payload",
+  "account_id": "07cbdcf5add4dc452ae87c2333022e52",
+  "compatibility_date": "2025-08-15",
+  "compatibility_flags": [
+    "nodejs_compat",
+    "global_fetch_strictly_public"
+  ],
+  "workers_dev": true,
+  "preview_urls": false,
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "observability": {
+    "enabled": true,
+    "logs": {
+      "enabled": true,
+      "invocation_logs": true,
+      "persist": true
+    }
+  },
+  "d1_databases": [
+    {
+      "binding": "D1",
+      "database_id": "e4809f1f-6676-41f7-bd8c-60ea06ed2146",
+      "database_name": "osp-kulno-payload-db",
+      "remote": true
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "R2",
+      "bucket_name": "osp-kulno-payload-r2"
+    }
+  ]
+}
